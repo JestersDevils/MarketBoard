@@ -1,0 +1,138 @@
+:root {
+  --bg: #0B0F14;
+  --card: #151B23;
+  --grid: #2A323D;
+  --text: #F2F5F8;
+  --text2: #9AA4B0;
+  --up: #22C55E;
+  --down: #EF4444;
+  --amber: #F5B841;
+
+  --pad-h: 28px; --pad-v: 20px; --gap: 20px;
+  --card-pad: 24px; --corner: 20px;
+  --f-title: 30px; --f-clock: 18px; --f-updated: 15px; --f-btn: 16px; --f-chip: 17px;
+  --f-name: 20px; --f-msg: 18px; --f-price: 46px; --f-change: 22px; --inner: 16px;
+  --f-stat-label: 14px; --f-stat-value: 18px; --f-warn: 13px;
+}
+
+/* Small displays (e.g. 960x480): compact text and spacing. */
+@media (max-width: 599px), (max-height: 599px) {
+  :root {
+    --pad-h: 12px; --pad-v: 6px; --gap: 8px;
+    --card-pad: 10px; --corner: 12px;
+    --f-title: 18px; --f-clock: 12px; --f-updated: 11px; --f-btn: 12px; --f-chip: 12px;
+    --f-name: 13px; --f-msg: 12px; --f-price: 26px; --f-change: 13px; --inner: 6px;
+    --f-stat-label: 10px; --f-stat-value: 12px; --f-warn: 10px;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+#app {
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: max(var(--pad-v), env(safe-area-inset-top)) max(var(--pad-h), env(safe-area-inset-right))
+           max(var(--pad-v), env(safe-area-inset-bottom)) max(var(--pad-h), env(safe-area-inset-left));
+  gap: var(--gap);
+}
+
+.header { display: flex; align-items: center; gap: var(--gap); }
+.titles { flex: 1; min-width: 0; }
+h1 { margin: 0; font-size: var(--f-title); font-weight: 700; }
+.clock { color: var(--text2); font-size: var(--f-clock); font-variant-numeric: tabular-nums; }
+
+.chip {
+  --c: var(--text2);
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 8px 16px; border-radius: 999px;
+  background: color-mix(in srgb, var(--c) 15%, transparent);
+  color: var(--c); font-size: var(--f-chip); font-weight: 600; white-space: nowrap;
+}
+.chip .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+.chip.open { --c: var(--up); }
+.chip.ext { --c: var(--amber); }
+
+.actions { display: flex; flex-direction: column; align-items: flex-end; }
+.updated { color: var(--text2); font-size: var(--f-updated); font-variant-numeric: tabular-nums; }
+.buttons { display: flex; gap: 4px; }
+button {
+  background: none; border: 0; color: var(--text); font: inherit; font-size: var(--f-btn);
+  padding: 6px 10px; border-radius: 8px; cursor: pointer;
+}
+button:hover { background: rgba(255, 255, 255, 0.06); }
+
+.banner {
+  background: color-mix(in srgb, var(--amber) 14%, transparent);
+  color: var(--amber); border-radius: 12px; padding: 10px 16px; font-size: var(--f-updated);
+}
+.banner a, .banner button { color: var(--text); text-decoration: underline; padding: 0; font-size: inherit; }
+
+/* Landscape: stock indices in a top row, others in a bottom row. */
+.board { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--gap); }
+.row { flex: 1; min-height: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--gap); }
+.row:empty { display: none; }
+
+/* Portrait: stock indices stacked, others side by side underneath. */
+@media (orientation: portrait) {
+  .board .equities { flex: 3; grid-auto-flow: row; grid-auto-rows: 1fr; grid-auto-columns: auto; }
+}
+
+.card {
+  container-type: size;
+  min-width: 0; min-height: 0;
+  background: var(--card); border-radius: var(--corner); padding: var(--card-pad);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.name, .implied, .warning { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.name { color: var(--text2); font-size: var(--f-name); font-weight: 600; }
+.implied { color: var(--amber); font-size: var(--f-stat-label); font-weight: 600; }
+.implied:empty { display: none; }
+.body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-top: calc(var(--inner) / 2); }
+.price { font-size: var(--f-price); font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.change { font-size: var(--f-change); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.card.up .change { color: var(--up); }
+.card.down .change { color: var(--down); }
+.chart { flex: 1; min-height: 0; width: 100%; margin-top: var(--inner); display: block; }
+.stats { display: flex; justify-content: space-between; margin-top: var(--inner); }
+.stats > div { display: flex; flex-direction: column; }
+.stats .label { color: var(--text2); font-size: var(--f-stat-label); }
+.stats .value { font-size: var(--f-stat-value); font-weight: 500; font-variant-numeric: tabular-nums; }
+.warning { color: var(--amber); font-size: var(--f-warn); margin-top: calc(var(--inner) / 2); }
+.warning:empty { display: none; }
+.message { flex: 1; display: none; align-items: center; justify-content: center; text-align: center; color: var(--text2); font-size: var(--f-msg); }
+.card.empty .body { display: none; }
+.card.empty .message { display: flex; }
+
+/* Short cards drop the Prev Close / Low / High row to keep room for the chart. */
+@container (max-height: 240px) { .stats { display: none; } }
+@media (max-width: 599px), (max-height: 599px) {
+  @container (min-height: 170px) { .stats { display: flex; } }
+}
+
+dialog {
+  background: var(--card); color: var(--text); border: 1px solid var(--grid); border-radius: 16px;
+  max-width: 520px; width: calc(100% - 32px); padding: 24px;
+}
+dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
+dialog h2 { margin: 0 0 8px; font-size: 20px; }
+dialog p { color: var(--text2); font-size: 14px; line-height: 1.45; }
+dialog code { color: var(--text); }
+dialog label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+dialog input {
+  background: var(--bg); color: var(--text); border: 1px solid var(--grid); border-radius: 8px;
+  padding: 10px; font: inherit; font-size: 14px;
+}
+.hint { font-size: 13px; }
+.dialog-buttons { display: flex; justify-content: flex-end; gap: 8px; }
+#proxy-save { background: var(--text); color: var(--bg); font-weight: 600; }
