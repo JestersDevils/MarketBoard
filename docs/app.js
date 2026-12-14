@@ -110,11 +110,8 @@ function nextOpenAfter(epochSeconds) {
 // ---------------------------------------------------------------------------
 
 const PROXY_KEY = 'marketboard.proxy';
-const PUBLIC_PROXIES = [
-  'https://corsproxy.io/?url={url}',
-  'https://api.allorigins.win/raw?url={url}',
-  'https://api.codetabs.com/v1/proxy?quest={url}',
-];
+// server.py fetches Yahoo on the server side at this same-origin path.
+const LOCAL_PROXY = 'api/proxy?url={url}';
 
 function customProxy() {
   const fromQuery = new URLSearchParams(location.search).get('proxy');
@@ -124,7 +121,7 @@ function customProxy() {
 
 function proxyCandidates() {
   const custom = customProxy();
-  return custom ? [custom] : PUBLIC_PROXIES;
+  return custom ? [custom] : [LOCAL_PROXY];
 }
 
 function applyProxy(template, url) {
@@ -430,8 +427,7 @@ function renderBanner() {
   if (allFailed) {
     banner.innerHTML = customProxy()
       ? 'Couldn\'t reach Yahoo Finance through your proxy. Check it in <button type="button" data-open-settings>Settings</button>.'
-      : 'Couldn\'t load data: the free public CORS proxies are down or rate-limited. ' +
-        'Set up your own proxy (see <code>proxy/worker.js</code> in the repo) and add it in <button type="button" data-open-settings>Settings</button>.';
+      : 'Couldn\'t load data from Yahoo Finance. Check that <code>server.py</code> is running and that the computer running it is online.';
   }
 }
 

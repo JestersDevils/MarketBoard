@@ -39,14 +39,14 @@
     <form method="dialog">
       <h2>Data proxy</h2>
       <p>
-        Yahoo Finance doesn't allow browsers to call it directly, so requests go through a CORS proxy.
-        Paste your own proxy here (for example the Cloudflare Worker in <code>proxy/worker.js</code>).
+        By default the page gets its data from the MarketBoard server (<code>server.py</code>) that served it,
+        so you don't need to set anything here. To use a different proxy instead, paste its URL.
         Use <code>{url}</code> where the Yahoo URL goes; without it, the encoded URL is appended.
       </p>
       <label>Proxy URL
-        <input id="proxy-input" type="url" placeholder="https://marketboard-proxy.YOU.workers.dev/?url=" spellcheck="false">
+        <input id="proxy-input" type="url" placeholder="Leave blank to use this server" spellcheck="false">
       </label>
-      <p class="hint">Leave blank to try the free public proxies (they are often down or rate-limited).</p>
+      <p class="hint">Leave blank to use the MarketBoard server (recommended).</p>
       <div class="dialog-buttons">
         <button value="cancel" type="submit">Cancel</button>
         <button id="proxy-save" value="save" type="submit">Save</button>

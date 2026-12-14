@@ -1,30 +1,30 @@
 # MarketBoard — DJIA / Nasdaq / S&P 500 / VIX / DXY / 10Y dashboard
 
-**Live site:** https://jestersdevils.github.io/MarketBoard/
+> **This is the `local-server` branch:** a Python server that hosts the dashboard on your local network and fetches
+> the market data itself, so no outside proxy is needed. The GitHub Pages version is on the `main` branch
+> (https://jestersdevils.github.io/MarketBoard/).
 
 A full-screen web dashboard (originally an Android tablet app) that shows the Dow Jones Industrial Average, Nasdaq Composite,
 S&P 500, CBOE Volatility Index (VIX), U.S. Dollar Index (DXY) and the 10-year U.S. Treasury yield (^TNX)
 through the trading day: last price, point and % change, an intraday chart from 9:30 to 4:00 ET
 with the previous close marked, and the day's low and high. In the evening it also shows the Nikkei 225, Hang Seng and Nifty 50.
 
-## Web app (GitHub Pages)
-The site lives in [`docs/`](docs/) as plain HTML, CSS and JavaScript with no build step. GitHub Pages serves it from the
-`docs` folder of the `main` branch. To run it locally, serve that folder (for example `python -m http.server -d docs`).
+## Run it on your local network
+Needs Python 3.9 or newer (https://www.python.org/downloads/). No packages to install.
 
-- **Keep it on screen:** press ⛶ for full screen. The page asks the browser to keep the screen awake (Wake Lock API).
-  On a phone or tablet you can also use "Add to Home screen" to open it full screen like an app.
-- **Polling** stops while the tab is hidden and restarts when it's visible again.
+1. On the computer that will host it, run `python server.py` in this folder (or double-click `start-marketboard.bat` on Windows).
+2. It prints the addresses to open, for example `http://192.168.1.20:8000/`. Open that on any tablet, phone or PC on the same network.
+3. The first time, Windows may ask whether Python can use the network. Allow **Private networks**.
 
-### Data proxy (required)
-Yahoo Finance's chart endpoint doesn't send CORS headers, so a browser can't call it directly. Requests go through a proxy:
+Options: `--port 8080` to change the port, `--host 127.0.0.1` to allow only this computer.
 
-1. In the Cloudflare dashboard choose **Workers & Pages > Create > Create Worker**, paste [`proxy/worker.js`](proxy/worker.js)
-   and press **Deploy**. The free plan is enough. The worker only forwards Yahoo chart URLs.
-2. Open the site, press ⚙ and enter `https://<worker-name>.<your-subdomain>.workers.dev/?url=`.
-   The setting is saved in that browser. You can also pass it once in the address:
-   `https://jestersdevils.github.io/MarketBoard/?proxy=<url-encoded proxy URL>`.
+How it works: `server.py` serves the page in `docs/` and answers `/api/proxy?url=...` by fetching the Yahoo Finance chart
+URL itself (only Yahoo chart URLs are allowed). Responses are cached for 10 s, so several screens share each request.
+Keep the host computer awake (turn off sleep in Power settings) while you want the board running.
 
-With no proxy set, the page tries a few free public CORS proxies. They are often down or rate-limited.
+On the screens: press ⛶ for full screen. The page asks the browser to keep the screen awake, but browsers only allow
+that on `https://` pages or `localhost`, so on a tablet also set the screen timeout to Never (or use the device's kiosk mode).
+Polling stops while the tab is hidden and restarts when it's visible again.
 
 ## Android app
 The original Kotlin / Jetpack Compose source is still in `app/`. The sections below describe it.
